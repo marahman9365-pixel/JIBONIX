@@ -8,38 +8,39 @@ import {
     query,
     orderBy,
     serverTimestamp
-} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 
 const EDITOR_MODAL_ID = 'jibonix-data-editor-modal';
 let activeEditorTab = 'members';
 let preselectMemberName = '';
 
 function injectEditControls() {
-    // ১. "পরিবারের সদস্যবৃন্দ" হেডারে "✏️ এডিট করুন" বাটন যুক্ত করা
-    document.querySelectorAll('h1, h2, h3, div, span').forEach((el) => {
-        if (
-            el.innerText &&
-            el.innerText.includes('পরিবারের সদস্যবৃন্দ') &&
-            el.parentElement &&
-            !el.parentElement.dataset.memberHeaderBound
-        ) {
-            const row = el.closest('div.flex') || el.parentElement;
-            if (row && !row.querySelector('#jibonix-manage-members-btn')) {
-                el.parentElement.dataset.memberHeaderBound = 'true';
-                const btn = document.createElement('button');
-                btn.id = 'jibonix-manage-members-btn';
-                btn.type = 'button';
-                btn.className =
-                    'ml-2 text-xs bg-amber-100 text-amber-800 border border-amber-300 font-bold px-2.5 py-1 rounded-lg hover:bg-amber-200';
-                btn.innerText = '✏️ এডিট করুন';
-                btn.onclick = (e) => {
-                    e.stopPropagation();
-                    openDataEditor('members');
-                };
-                row.appendChild(btn);
+    // ১. "পরিবারের সদস্যবৃন্দ" হেডারে শুধুমাত্র একবার "✏️ এডিট করুন" বাটন যুক্ত করা
+    if (!document.getElementById('jibonix-manage-members-btn')) {
+        document.querySelectorAll('h1, h2, h3, div, span').forEach((el) => {
+            if (
+                !document.getElementById('jibonix-manage-members-btn') &&
+                el.innerText &&
+                el.innerText.includes('পরিবারের সদস্যবৃন্দ') &&
+                el.children.length === 0
+            ) {
+                const headerContainer = el.closest('div.flex') || el.parentElement;
+                if (headerContainer) {
+                    const btn = document.createElement('button');
+                    btn.id = 'jibonix-manage-members-btn';
+                    btn.type = 'button';
+                    btn.className =
+                        'ml-2 text-xs bg-amber-100 text-amber-800 border border-amber-300 font-bold px-2.5 py-1 rounded-lg hover:bg-amber-200';
+                    btn.innerText = '✏️ এডিট করুন';
+                    btn.onclick = (e) => {
+                        e.stopPropagation();
+                        openDataEditor('members');
+                    };
+                    headerContainer.appendChild(btn);
+                }
             }
-        }
-    });
+        });
+    }
 
     // ২. প্রতিটি সদস্য কার্ডের কোণায় পেন্সিল (✏️) বাটন যুক্ত করা
     const relationKeywords = ['Self', 'Spouse', 'Son', 'Daughter', 'Father', 'Mother', 'Other'];
