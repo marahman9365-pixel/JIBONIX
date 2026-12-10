@@ -389,3 +389,32 @@ async function renderMedicalRecordsEditor(container, uid) {
 }
 
 setInterval(injectEditControls, 1200);
+
+// প্রেসক্রিপশন কার্ডের ডিলিট বাটনের পাশে সরাসরি ✏️ এডিট বাটন যুক্ত করা
+function injectPrescriptionCardEditButtons() {
+    document.querySelectorAll('button').forEach((delBtn) => {
+        const textOrHtml = (delBtn.innerText || '') + (delBtn.innerHTML || '');
+        const card = delBtn.closest('div.bg-white, div.rounded-2xl, div.rounded-xl');
+        if (
+            card &&
+            card.innerText &&
+            card.innerText.includes('দেখানোর তারিখ:') &&
+            card.innerText.includes('ওষুধের তালিকা:') &&
+            !card.dataset.rxEditBound
+        ) {
+            card.dataset.rxEditBound = 'true';
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.title = 'প্রেসক্রিপশন এডিট করুন';
+            editBtn.className =
+                'mr-2 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-600 hover:text-white';
+            editBtn.innerText = '✏️ এডিট';
+            editBtn.onclick = (e) => {
+                e.stopPropagation();
+                openDataEditor('medical');
+            };
+            delBtn.parentElement.insertBefore(editBtn, delBtn);
+        }
+    });
+}
+setInterval(injectPrescriptionCardEditButtons, 1200);
