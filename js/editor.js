@@ -559,3 +559,35 @@ function bindRemoveRowEvents(box) {
 }
 
 setInterval(injectEditControls, 1200);
+
+// লগইন পেজে "পাসওয়ার্ড ভুলে গেছেন?" (Forgot Password) বাটন যুক্ত করা
+import('https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js').then(({ sendPasswordResetEmail }) => {
+    setInterval(() => {
+        const loginSubmitBtn = Array.from(document.querySelectorAll('button')).find(
+            (b) => b.innerText && b.innerText.trim() === 'লগইন করুন'
+        );
+        if (loginSubmitBtn && !document.getElementById('jibonix-forgot-pw-btn')) {
+            const forgotBtn = document.createElement('button');
+            forgotBtn.id = 'jibonix-forgot-pw-btn';
+            forgotBtn.type = 'button';
+            forgotBtn.className =
+                'w-full mt-3 text-center text-xs font-semibold text-indigo-700 hover:underline';
+            forgotBtn.innerText = 'পাসওয়ার্ড ভুলে গেছেন? রিসেট লিংক পাঠান';
+            forgotBtn.onclick = async () => {
+                const emailInput = document.querySelector('input[type="email"], input[placeholder*="gmail"], input');
+                const email = emailInput ? emailInput.value.trim() : '';
+                if (!email) {
+                    alert('অনুগ্রহ করে উপরের ঘরে আপনার ইমেইল অ্যাড্রেসটি লিখুন।');
+                    return;
+                }
+                try {
+                    await sendPasswordResetEmail(auth, email);
+                    alert('আপনার ইমেইলে (' + email + ') পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে! ইনবক্স বা Spam ফোল্ডার চেক করুন।');
+                } catch (err) {
+                    alert('সমস্যা হয়েছে: ' + err.message);
+                }
+            };
+            loginSubmitBtn.parentElement.appendChild(forgotBtn);
+        }
+    }, 1000);
+});
