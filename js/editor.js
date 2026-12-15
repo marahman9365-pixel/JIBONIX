@@ -77,32 +77,45 @@ function injectEditControls() {
         }
     });
 
-    // ৩. প্রতিটি প্রেসক্রিপশন কার্ডের ভেতরে সরাসরি "+ ওষুধ যোগ / এডিট" বাটন যুক্ত করা
-    document.querySelectorAll('div, p, span').forEach((el) => {
+    // ৩. প্রতিটি প্রেসক্রিপশন কার্ডের ডিলিট বাটনের পাশে এবং ওষুধের তালিকার নিচে বাটন যুক্ত করা
+    document.querySelectorAll('[data-id]').forEach((delBtn) => {
+        const card = delBtn.closest('div.bg-white, div.rounded-2xl, div.rounded-xl, div.shadow-sm');
         if (
-            el.innerText &&
-            el.innerText.trim().startsWith('ওষুধের তালিকা:') &&
-            el.children.length === 0 &&
-            !el.dataset.medInlineBound
+            card &&
+            card.innerText &&
+            card.innerText.includes('ওষুধের তালিকা:') &&
+            !card.dataset.rxEditBound
         ) {
-            el.dataset.medInlineBound = 'true';
-            const card = el.closest('div.bg-white, div.rounded-2xl, div.rounded-xl') || el.parentElement;
-            const delBtn = card ? card.querySelector('[data-id]') : null;
-            const recId = delBtn ? delBtn.getAttribute('data-id') : '';
+            card.dataset.rxEditBound = 'true';
+            const recId = delBtn.getAttribute('data-id') || '';
 
-            const addMedBtn = document.createElement('button');
-            addMedBtn.type = 'button';
-            addMedBtn.className =
-                'mt-2 inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm';
-            addMedBtn.innerText = '+ আরও ওষুধ যোগ / প্রেসক্রিপশন এডিট';
-            addMedBtn.onclick = (e) => {
+            // ডিলিট বাটনের ঠিক বাম পাশে ✏️ এডিট বাটন
+            const topEditBtn = document.createElement('button');
+            topEditBtn.type = 'button';
+            topEditBtn.className =
+                'mr-2 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-600 hover:text-white';
+            topEditBtn.innerText = '✏️ এডিট';
+            topEditBtn.onclick = (e) => {
                 e.stopPropagation();
                 openDataEditor('medical', '', recId);
             };
+            delBtn.parentElement.insertBefore(topEditBtn, delBtn);
 
-            const box = el.closest('div');
-            if (box) {
-                box.appendChild(addMedBtn);
+            // ওষুধের বক্সের নিচে "+ আরও ওষুধ যোগ / প্রেসক্রিপশন এডিট" বাটন
+            const medBox = Array.from(card.querySelectorAll('div')).find(
+                (d) => d.innerText && d.innerText.includes('ওষুধের তালিকা:') && d.children.length <= 4
+            );
+            if (medBox) {
+                const addMedBtn = document.createElement('button');
+                addMedBtn.type = 'button';
+                addMedBtn.className =
+                    'mt-2.5 w-full flex items-center justify-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3 rounded-lg shadow-sm';
+                addMedBtn.innerText = '+ আরও ওষুধ যোগ / প্রেসক্রিপশন এডিট';
+                addMedBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    openDataEditor('medical', '', recId);
+                };
+                medBox.appendChild(addMedBtn);
             }
         }
     });
@@ -464,7 +477,6 @@ async function renderMedicalRecordsEditor(container, uid) {
             })
             .join('');
 
-        // নতুন ওষুধের সারি যোগ ও মুছার ইভেন্ট
         container.querySelectorAll('.add-more-med-btn').forEach((btn) => {
             btn.onclick = () => {
                 const box = btn.closest('[data-rec-box]');
