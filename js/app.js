@@ -1,5 +1,5 @@
 import { auth, db } from './firebase-config.js';
-import { initMedicalModule } from './medical.js?v=20261216b';
+import { initMedicalModule } from './medical.js?v=20261216c';
 import { 
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
